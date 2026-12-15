@@ -18,7 +18,7 @@ from connectors.rss import RSSUpdateType
 from framework.menu import navigation_menu
 from framework.roles import role_badge, get_all_badges, RoleType, role_type_to_points, has_badge
 from framework.accesscontrol import UserPermission
-from framework.firewall import FirewallPathTripwire
+from framework.firewall import FirewallPathTripwire, FirewallUATripwire
 from utils import ensure_config, config_has_key, DiscordErrorHandler
 from tasks import discord_tasks, backup_task
 from db import User
@@ -157,6 +157,7 @@ def extensions_init() -> None:
     # Init firewall
     firewall.init_app(app)
     firewall.install_tripwire(FirewallPathTripwire.from_yaml("./framework/config/firewall.yaml", "ban_paths"))
+    firewall.install_tripwire(FirewallUATripwire.from_yaml("./framework/config/firewall.yaml", "ban_ua"))
 
     # Init access control
     acl.init_app(app)

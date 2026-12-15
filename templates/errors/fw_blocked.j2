@@ -1,0 +1,17 @@
+{% extends "base.j2" %}
+
+{% set title = "Request blocked" %}
+{% set hide_sidebar = true %}
+
+{% block content %}
+
+<div class="flex flex-col items-center justify-center w-full h-full m-0">
+    <div class="rounded-xl bg-opacity-5 md:mt-4 md:mb-8 md:h-auto flex flex-col items-center h-full px-16 py-10 bg-white shadow-2xl">
+    <img width="200" src="{{ url_for('static', filename='scp.png') }}" class="fixed opacity-10">
+    <h1 class="text-5xl text-white my-2">488</h1>
+    <h1 class="text-3xl text-white my-2">Memetic Countermeasures Active</h2>
+    <p class="text-lg text-white my-2">Your request was identified as malicious and the firewall has blocked you from accessing the site.</p>
+    </div>
+</div>
+
+{% endblock content %}

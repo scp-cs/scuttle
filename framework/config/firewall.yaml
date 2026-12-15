@@ -12,3 +12,20 @@ ban_paths:
   - /config.dev.json
   - /config.development.json
   - /configuration.php
+ban_ua:
+  - cve
+  - wpscan
+  - headless
+  - scan
+  - l9scan
+  - gobuster
+  - pathscan
+  - goscan
+  - git
+  - feroxbuster
+  - masscan
+  - zgrab
+  - php2shell
+  - security-audit
+  - facebook
+  - google
