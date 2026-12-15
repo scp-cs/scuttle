@@ -3,14 +3,17 @@ from ipaddress import ip_address
 from urllib.parse import urlparse
 from abc import ABC, abstractmethod
 from logging import getLogger
+from collections import defaultdict
+from http import HTTPStatus
 
 # External
 import yaml
-from flask import Flask, request, Request, render_template
+from flask import Flask, request, Request, abort
 from flask_login import current_user, logout_user
 
 # Internal
 from constants import ScuttleHTTPStatus
+from utils import EventExpirationQueue
 
 log = getLogger(__name__)
 
@@ -119,17 +122,31 @@ class ScuttleFirewall:
         self._app = app
         self._tripwires: list[FirewallTripwire] = []
         self._banned_ip_hashes: set[int] = set()
+        self._ip_rates: dict[int, EventExpirationQueue] = defaultdict(EventExpirationQueue)
+        self._rate_limit = 25
 
-    def _check_excluded(self, req: Request):
+    def _check_excluded(self, req: Request) -> bool:
         if request.path[1:].split('/')[0] == 'static' and len(request.values) == 0:
             return True
         return False
 
+    def _check_rate_limit(self, req: Request) -> bool:
+        # TODO: Hardcoded and ugly, load from config
+        # TODO: Don't forget to figure this out for the backup status route
+        # TODO: The API shouldn't be getting spammed either but people also shouldn't get blocked for listing through pages
+        if req.path.startswith('/static') or request.path.startswith('/content') or request.path.startswith('/api'):
+            return True
+        current_rate = self._ip_rates[hash(request.remote_addr)]
+        current_rate.add_event(...)
+        return current_rate.count() <= self._rate_limit
+
     def _handle_request(self):
+        if not self._check_rate_limit(request):
+            abort(HTTPStatus.TOO_MANY_REQUESTS)
         if self._check_excluded(request):
             return
         if hash(request.remote_addr) in self._banned_ip_hashes:
-            return render_template("errors/fw_blocked.j2"), ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES
+            abort(ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES)
         for trip in self._tripwires:
             if not trip.check_request(request):
                 log.warning(f"Firewall rule [{trip.info()}] triggered, ban applied")
@@ -142,7 +159,7 @@ class ScuttleFirewall:
                     logout_user()
                     log.warning(f"Request by user {current_user.nickname} (ID: {current_user.get_id()}) triggered firewall rule, account has been locked")
 
-                return render_template("errors/fw_blocked.j2"), ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES
+                abort(ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES)
 
     def install_tripwire(self, tw: FirewallTripwire):
         self._tripwires.append(tw)

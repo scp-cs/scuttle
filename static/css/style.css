@@ -1231,10 +1231,6 @@ video {
   margin-top: 2.5rem;
 }
 
-.mt-16{
-  margin-top: 4rem;
-}
-
 .mt-2{
   margin-top: 0.5rem;
 }
@@ -1253,6 +1249,10 @@ video {
 
 .mt-6{
   margin-top: 1.5rem;
+}
+
+.mt-8{
+  margin-top: 2rem;
 }
 
 .mt-auto{
@@ -1409,6 +1409,10 @@ video {
 
 .min-w-\[40em\]{
   min-width: 40em;
+}
+
+.max-w-\[32rem\]{
+  max-width: 32rem;
 }
 
 .flex-1{
@@ -2400,6 +2404,10 @@ video {
   opacity: 0;
 }
 
+.opacity-10{
+  opacity: 0.1;
+}
+
 .opacity-20{
   opacity: 0.2;
 }
@@ -2426,10 +2434,6 @@ video {
 
 .opacity-90{
   opacity: 0.9;
-}
-
-.opacity-10{
-  opacity: 0.1;
 }
 
 .shadow-2xl{

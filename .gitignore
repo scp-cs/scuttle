@@ -196,3 +196,4 @@ diff*.sql
 
 # idk
 *.idk
+.vscode

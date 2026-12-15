@@ -24,13 +24,13 @@ from tasks import discord_tasks, backup_task
 from db import User
 from crypto import generate_signing_keys
 import db
-from constants import APP_VERSION
+from constants import APP_VERSION, ScuttleHTTPStatus
 
 # Blueprints
 from blueprints.auth import AuthController
 from blueprints.debug import DebugToolsController
 from blueprints.content import ContentController
-from blueprints.errorhandler import ErrorPageController
+from blueprints.errorhandler import ErrorPageController, BlockedByFirewall
 from blueprints.users import UserController
 from blueprints.articles import ArticleController
 from blueprints.stats import StatisticsController
@@ -155,9 +155,13 @@ def extensions_init() -> None:
         portainer.init_app(app)
 
     # Init firewall
-    firewall.init_app(app)
-    firewall.install_tripwire(FirewallPathTripwire.from_yaml("./framework/config/firewall.yaml", "ban_paths"))
-    firewall.install_tripwire(FirewallUATripwire.from_yaml("./framework/config/firewall.yaml", "ban_ua"))
+    if config_has_key(app.config, "ENABLE_FIREWALL", check_true=True):
+        firewall.init_app(app)
+        firewall.install_tripwire(FirewallPathTripwire.from_yaml("./framework/config/firewall.yaml", "ban_paths"))
+        firewall.install_tripwire(FirewallUATripwire.from_yaml("./framework/config/firewall.yaml", "ban_ua"))
+
+    # Set up custom exceptions
+    app.aborter.mapping[ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES] = BlockedByFirewall
 
     # Init access control
     acl.init_app(app)

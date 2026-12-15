@@ -29,3 +29,8 @@ ban_ua:
   - security-audit
   - facebook
   - google
+rate_limit:
+  exclude:
+    - /static
+    - /content
+  max_requests_min: 10 

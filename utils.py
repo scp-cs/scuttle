@@ -5,7 +5,12 @@ import re as regex
 from json import load, dump, JSONDecodeError
 from secrets import token_hex
 from connectors.discord import DiscordWebhook
-from datetime import datetime
+from datetime import datetime, timedelta
+from time import monotonic
+from dataclasses import dataclass
+from collections import deque
+from typing import TypeVar, Generic, Iterable, Any
+from threading import RLock
 import traceback
 
 import logging
@@ -95,3 +100,46 @@ class DiscordErrorHandler(logging.Handler):
             self._webhook.send_text(f"```Chyba v modulu {record.module} - {record.message}\nProtokol aplikace a trasa zásobníku přiloženy ke zprávě.```",\
                                     files=[('log.txt', ''.join(last_lines)), ('stack_trace.txt', ''.join(traceback.format_stack()))])
             current_log.close()
+
+R = TypeVar("R")
+
+@dataclass
+class Record(Generic[R]):
+    timestamp: float
+    content: R
+
+class EventExpirationQueue(Generic[R]):
+    """
+    Thread-safe timed queue which automatically (lazy) removes expired items
+    """
+
+    def __init__(self, expiration_s: float = 60, data: Iterable[R] | None = None) -> None:
+        self._expire_in = expiration_s
+        self._lock = RLock()
+        if data:
+            self._data: deque[Record[R]] = deque((Record(monotonic(), d)) for d in data)
+        else:
+            self._data = deque()
+
+    def _remove_expired(self):
+        with self._lock:
+            while self._data and self._data[0].timestamp < monotonic() - self._expire_in:
+                self._data.popleft()
+
+    def add_event(self, event: R) -> None:
+        with self._lock:
+            self._data.append(Record(monotonic(), event))
+            self._remove_expired()
+
+    def count(self) -> int:
+        with self._lock:
+            self._remove_expired()
+            return len(self._data)
+
+    def pop_newest(self) -> R:
+        with self._lock:
+            return self._data.pop().content
+
+    def pop_oldest(self) -> R:
+        with self._lock:
+            return self._data.popleft().content
