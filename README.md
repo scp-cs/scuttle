@@ -15,16 +15,23 @@ Details on the scoring system can be found on our [Discord](https://discord.gg/A
 - Stores user info (nickname, Wikidot ID, Discord username)
     - Automatically fetches nicknames and profile avatars from Discord
 - Automatically fetches new articles from RSS feeds
+- Automatically fetches native-to-English translations from SCP-INT RSS
 - Updates article corrections based on RSS feeds
 - Login using classic credentials or Discord OAuth
 - Integrates with our fork of [WikiComma](https://gitlab.com/DBotThePony/wikicomma)
   - Provides a UI to configure backup settings and manage past backups
   - Automatically schedules and runs backups at set intervals
   - Integrates with [Portainer](https://www.portainer.io/) to run WikiComma safely inside a container
-  - Cryptographically signs backups using PGP and calculates checksums
   - Saves snapshots of original articles when a translation is published and includes them in backups
   - Sends a backup summary over Discord Webhooks on completion
+  - Currently being migrated over to our custom backup tool, [WikiDash](https://github.com/scp-cs/WikiDash)
 - Generates embeddable badges for members' personal files which update in real time, support for different themes
+- State of the art (lmao) security features:
+  - Cryptographically signs backups using PGP and calculates checksums
+  - Role-based access control
+  - IP-based Rate limiting (WIP)
+  - An application firewall to protect against attack attempts (WIP)
+  - Compromised user account detection and lockout (WIP)
 - Fully Dockerized
 - Featuring:
     - Zero AI
@@ -37,7 +44,6 @@ Details on the scoring system can be found on our [Discord](https://discord.gg/A
 - [ ] Automatic word counting (hard >w<)
 - [ ] Improve responsivity on mobile and smaller windows
 - [ ] Localization (Low-prio for now, if you want to use SCUTTLE on your branch, let us know!)
-- [ ] Integrated modern backup tool to replace WikiComma
 - [ ] A backup browser for viewing and restoring archived pages
 
 ## Installation (manual)
