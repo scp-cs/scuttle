@@ -10,6 +10,7 @@ from connectors.rss import RSSMonitor
 from connectors.discord import DiscordWebhook
 from connectors.portainer import PortainerConnector
 from framework.accesscontrol import ACLManager
+from framework.firewall import ScuttleFirewall
 
 sched = APScheduler()
 login_manager = LoginManager()
@@ -18,3 +19,4 @@ rss = RSSMonitor()
 webhook = DiscordWebhook()
 portainer = PortainerConnector()
 acl = ACLManager()
+firewall = ScuttleFirewall()

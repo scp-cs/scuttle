@@ -18,6 +18,7 @@ from connectors.rss import RSSUpdateType
 from framework.menu import navigation_menu
 from framework.roles import role_badge, get_all_badges, RoleType, role_type_to_points, has_badge
 from framework.accesscontrol import UserPermission
+from framework.firewall import FirewallPathTripwire
 from utils import ensure_config, config_has_key, DiscordErrorHandler
 from tasks import discord_tasks, backup_task
 from db import User
@@ -40,7 +41,7 @@ from blueprints.autobackup import AutobackupController
 from blueprints.embed import EmbedController
 from blueprints.leaderboard import LeaderboardController
 
-from extensions import login_manager, sched, oauth, rss, webhook, portainer, acl
+from extensions import login_manager, sched, oauth, rss, webhook, portainer, acl, firewall
 
 app = Flask(__name__)
 
@@ -152,6 +153,10 @@ def extensions_init() -> None:
     # Check if Portainer config is present
     if config_has_key(app.config, 'BACKUP.PORTAINER'):
         portainer.init_app(app)
+
+    # Init firewall
+    firewall.init_app(app)
+    firewall.install_tripwire(FirewallPathTripwire.from_yaml("./framework/config/firewall.yaml", "ban_paths"))
 
     # Init access control
     acl.init_app(app)

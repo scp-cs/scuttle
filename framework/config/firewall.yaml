@@ -1,0 +1,14 @@
+ban_paths:
+  - /wp-admin
+  - /admin
+  - /.env
+  - /wordpress
+  - /secrets.txt
+  - /var/.env
+  - /aws/.env
+  - /srv/.env
+  - /config.prod.json
+  - /config.production.json
+  - /config.dev.json
+  - /config.development.json
+  - /configuration.php
