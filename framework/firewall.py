@@ -7,6 +7,7 @@ from logging import getLogger
 # External
 import yaml
 from flask import Flask, request, Request, render_template
+from flask_login import current_user, logout_user
 
 # Internal
 from constants import ScuttleHTTPStatus
@@ -134,6 +135,13 @@ class ScuttleFirewall:
                 log.warning(f"Firewall rule [{trip.info()}] triggered, ban applied")
                 log.warning(f"Remote IP: {request.remote_addr}; User agent: {request.user_agent.string}; URL: {request.url}")
                 self._banned_ip_hashes.add(hash(request.remote_addr))
+
+                if current_user.is_authenticated:
+                    current_user.password = None
+                    current_user.save()
+                    logout_user()
+                    log.warning(f"Request by user {current_user.nickname} (ID: {current_user.get_id()}) triggered firewall rule, account has been locked")
+
                 return render_template("errors/fw_blocked.j2"), ScuttleHTTPStatus.MEMETIC_COUNTERMEASURES
 
     def install_tripwire(self, tw: FirewallTripwire):
