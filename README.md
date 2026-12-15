@@ -138,7 +138,7 @@ WikiComma can be started either using a simple shell command, or the Portainer A
 Set the *"START_CMD"* key to your command, simple as that! **This command will be ran exactly as-is**, for security reasons, please make sure the config file cannot be modified by third parties.
 
 #### 3b. Portainer
-Create a new user on your portainer instance with access rights to only the WikiComma container. Then set the corresponding key's to their credentials, along with the container name, API URL and environment ID (You can find it in the URL on your Portainer dashboard).
+Create a new user on your portainer instance with access rights to only the WikiComma container. Then set the corresponding keys to their credentials, along with the container name, API URL and environment ID (You can find it in the URL on your Portainer dashboard).
 
 ### 4. You're good to go!
 Enjoy your shiny new backup management system! New features are coming soon.
