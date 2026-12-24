@@ -120,6 +120,8 @@ print(secrets.token_urlsafe(24))
 
 `ENABLE_FIREWALL` enables a simple WAF that blocks IPs attempting to scan for vulnerabilities or hidden directories, and browsers with known recon tools in the user agent, also enables rate limiting. Rate limit blocks last until the sliding window is refilled (a couple of minutes) and exploit blocks last until the app is restarted. This feature is still in alpha, so you probably shouldn't enable it unless you are having active issues in this regard. 
 
+If a request containing a registered user's session token triggers the exploit/scanner check, the user account will be locked as a precaution. This also applies to administrator and master admin accounts.
+
 `FIREWALL_EXCLUDE_PRIVATE_IP` excludes private IP ranges from WAF checks, this currently has to be enabled for automatic backups to work correctly.
 
 `FIREWALL_FAIL_SECURE` blocks requests that cause an error during the firewall checks, setting it to false lets these requests through.
