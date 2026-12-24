@@ -1,5 +1,5 @@
 
-# The SCUTTLE Translation Tracker System
+# The SCUTTLE SCP Branch Management System
 Named after [RAISA's famous cautionary tale](https://scp-wiki.wikidot.com/scuttle), SCUTTLE provides a user friendly way for tracking our members' contributions to the translation project.
 
 Details on the scoring system can be found on our [Discord](https://discord.gg/A6U2fCUJs6).
@@ -147,7 +147,7 @@ docker run -d -p 8080:8080 -v /your/log/path:/app/translatordb.log -v /your/data
 ```
 
 ## Configuring Backups
-To manage wiki backups with SCUTTLE, you must use our [WikiComma fork](https://github.com/scp-cs/wikicomma), modified to send status updates over HTTP POST requests during the backup. Configuration is mostly the same as the original version, see the project's README file for details.
+To manage wiki backups with SCUTTLE, you must use our [WikiComma fork](https://github.com/scp-cs/wikicomma) or [WikiDash](https://github.com/scp-cs/WikiDash). The two are currently compatible regarding config and output formats, though **this will likely change in the future**. Please use WikiDash for forwards compatibility. Configuration is mostly the same as the original version, see the project's README file for details.
 
 ### 1. Create an archive directory
 Create the *"BACKUP"* key in the config file as per the example. Create a new directory, ensuring SCUTTLE has write permissions, and place the path into the *"BACKUP_ARCHIVE_PATH"* key. The 7z archives containing the finished backups will be stored here. 
