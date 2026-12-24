@@ -54,23 +54,33 @@ cd translatordb_web
 ```
 ### 2. Create a config file
 *config.json*
-```
+```json
 {
     "DEBUG": false,
     "SECRET_KEY": "[SECRET KEY USED BY FLASK]",
-    "DISCORD_TOKEN": "[YOUR DISCORD APP TOKEN]"
-    "DISCORD_CLIENT_SECRET": "[YOUR DISCORD OAUTH SECRET]",
-    "DISCORD_CLIENT_ID": [YOUR DISCORD APP ID],
-    "DISCORD_REDIRECT_URI": "https://your-app-url.xyz/oauth/callback",
-    "DISCORD_WEBHOOK_URL": [A WEBHOOK TO YOUR ADMIN/LOG CHANNEL],
+    "DISCORD": {
+        "TOKEN": "[YOUR DISCORD APP TOKEN]"
+        "CLIENT_SECRET": "[YOUR DISCORD OAUTH SECRET]",
+        "CLIENT_ID": [YOUR DISCORD APP ID],
+        "REDIRECT_URI": "https://your-app-url.xyz/oauth/callback"
+    },
+    "WEBHOOK": {
+        "WEBHOOK_URL": [A WEBHOOK TO YOUR ADMIN/LOG CHANNEL]
+    },
     "DISCORD_ROLEMASTER_ID": [DISCORD ID OF THE PERSON RESPONSIBLE FOR ROLES],
-    "RSS_MONITOR_CHANNELS": [
-        "http://your-wiki.wikidot.com/feed/site-changes.xml",
-        "http://your-wanderers-library.wikidot.com/feed/site-changes.xml",
-        "http://your-backrooms-or-whatever.wikidot.com/feed/site-changes.xml"
+    "MONITORED_WIKIS": [
+        {
+            "target_wiki": "scp-XX",
+            "source_wiki": "scp-wiki",
+            "feed_url": "https://scp-XX.wikidot.com/feed/site-changes.xml"
+        },
+        {
+            "target_wiki": "wanderers-library-XX",
+            "source_wiki": "wanderers-library",
+            "feed_url": "https://wanderers-library-XX.wikidot.com/feed/site-changes.xml"
+        }
     ],
     "FIX_PROXY": [true / false],
-    "BASE_WIKI_URL": "https://something.wikidot.com",
     "BACKUP": {
         "WIKICOMMA_START_METHOD": ["container" / "command"],
         "PORTAINER": {
@@ -86,7 +96,10 @@ cd translatordb_web
         "WIKICOMMA_CONFIG_PATH": [PATH],
         "START_CMD": [WIKICOMMA START COMMAND],
         "save_snapshots": [true / false]
-    }
+    },
+    "ENABLE_FIREWALL": [true / false],
+    "FIREWALL_EXCLUDE_PRIVATE_IP": [true / false],
+    "FIREWALL_FAIL_SECURE": [true / false]
 }
 ```
 `DISCORD_TOKEN`, `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` can be found on your [Discord Developer Portal](https://discord.com/developers/applications).
@@ -104,6 +117,17 @@ cd translatordb_web
 import secrets
 print(secrets.token_urlsafe(24))
 ```
+
+`ENABLE_FIREWALL` enables a simple WAF that blocks IPs attempting to scan for vulnerabilities or hidden directories, and browsers with known recon tools in the user agent, also enables rate limiting. Rate limit blocks last until the sliding window is refilled (a couple of minutes) and exploit blocks last until the app is restarted. This feature is still in alpha, so you probably shouldn't enable it unless you are having active issues in this regard. 
+
+`FIREWALL_EXCLUDE_PRIVATE_IP` excludes private IP ranges from WAF checks, this currently has to be enabled for automatic backups to work correctly.
+
+`FIREWALL_FAIL_SECURE` blocks requests that cause an error during the firewall checks, setting it to false lets these requests through.
+
+**If you enable the firewall, make sure to set `FIX_PROXY` correctly, otherwise you might end up either bypassing the firewall completely or blocking everyone.**
+
+The options can be tweaked in `framework/config/firewall.yaml`.
+
 ### 3. Define the initial admin user
 ```bash
 export SCP_INIT_USER=administrator
